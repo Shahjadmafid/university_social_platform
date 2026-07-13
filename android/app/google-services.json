@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1030740763792",
+    "project_id": "university-social-platfo-b232e",
+    "storage_bucket": "university-social-platfo-b232e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1030740763792:android:4f4f45e3dcb836d14a6415",
+        "android_client_info": {
+          "package_name": "com.example.university_social_platform"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnlCq-NpCvjQsO7fXwW0ctvdwWH5BmIL4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1030740763792:android:0fe3dddded7b1f074a6415",
+        "android_client_info": {
+          "package_name": "com.usp.universitysocialplatform"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnlCq-NpCvjQsO7fXwW0ctvdwWH5BmIL4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
