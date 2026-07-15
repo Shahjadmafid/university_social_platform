@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../services/post_firestore_service.dart';
+
 class CreatePostScreen extends StatefulWidget {
   const CreatePostScreen({super.key});
 
@@ -9,6 +11,56 @@ class CreatePostScreen extends StatefulWidget {
 
 class _CreatePostScreenState extends State<CreatePostScreen> {
   final TextEditingController postController = TextEditingController();
+  final PostFirestoreService _postService = PostFirestoreService();
+
+  bool isLoading = false;
+
+  Future<void> publishPost() async {
+    if (postController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please write something."),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      await _postService.createPost(
+        text: postController.text.trim(),
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Post Published Successfully"),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+
+    if (mounted) {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -42,17 +94,20 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               width: double.infinity,
               height: 55,
               child: ElevatedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        "Post feature will be connected with Firebase in the next step.",
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.send),
-                label: const Text("Publish Post"),
+                onPressed: isLoading ? null : publishPost,
+                icon: isLoading
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.send),
+                label: Text(
+                  isLoading ? "Publishing..." : "Publish Post",
+                ),
               ),
             ),
           ],

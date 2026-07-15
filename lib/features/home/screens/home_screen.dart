@@ -1,94 +1,78 @@
 import 'package:flutter/material.dart';
 
+import '../models/post_model.dart';
+import '../services/feed_service.dart';
+import '../widgets/create_post_card.dart';
+import '../widgets/empty_feed.dart';
+import '../widgets/loading_feed.dart';
+import '../widgets/post_card.dart';
+
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  HomeScreen({super.key});
+
+  final FeedService _feedService = FeedService();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          "University Social Platform",
-        ),
+        title: const Text("University Social"),
         centerTitle: true,
-      ),
-
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-
-        children: [
-
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.deepPurple.shade50,
-              borderRadius: BorderRadius.circular(15),
-            ),
-
-            child: const Column(
-              children: [
-
-                Icon(
-                  Icons.school,
-                  size: 70,
-                  color: Colors.deepPurple,
-                ),
-
-                SizedBox(height: 15),
-
-                Text(
-                  "Welcome Shahjad Mafid 👋",
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                SizedBox(height: 10),
-
-                Text(
-                  "Welcome to University Social Platform",
-                  textAlign: TextAlign.center,
-                ),
-
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 25),
-
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.people),
-              title: const Text("Friends"),
-              subtitle: const Text("Coming Soon"),
-            ),
-          ),
-
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.chat),
-              title: const Text("Chats"),
-              subtitle: const Text("Coming Soon"),
-            ),
-          ),
-
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.post_add),
-              title: const Text("Posts"),
-              subtitle: const Text("Coming Soon"),
-            ),
-          ),
-
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.notifications),
-              title: const Text("Notifications"),
-              subtitle: const Text("Coming Soon"),
-            ),
-          ),
+        actions: const [
+          Icon(Icons.search),
+          SizedBox(width: 15),
+          Icon(Icons.notifications_none),
+          SizedBox(width: 15),
         ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            const CreatePostCard(),
+            const SizedBox(height: 16),
+
+            Expanded(
+              child: StreamBuilder<List<PostModel>>(
+                stream: _feedService.getPosts(),
+                builder: (context, snapshot) {
+                  // Loading
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const LoadingFeed();
+                  }
+
+                  // Error
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Text(
+                        "Error: ${snapshot.error}",
+                      ),
+                    );
+                  }
+
+                  // Empty Feed
+                  if (!snapshot.hasData ||
+                      snapshot.data!.isEmpty) {
+                    return const EmptyFeed();
+                  }
+
+                  final posts = snapshot.data!;
+
+                  // Feed
+                  return ListView.builder(
+                    itemCount: posts.length,
+                    itemBuilder: (context, index) {
+                      return PostCard(
+                        post: posts[index],
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
